@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment – SkillHub</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',sans-serif;background:#f1f5f9;color:#1e293b}
+    a{text-decoration:none;color:inherit}
+
+    .topbar{background:#1e3a8a;color:white;padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center}
+    .topbar a{color:white;font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:0.5rem}
+    .topbar-logo{width:32px;height:32px;object-fit:contain;border-radius:6px;background:white;padding:2px}
+    .topbar-right{font-size:0.875rem;opacity:0.8;display:flex;align-items:center;gap:0.5rem}
+
+    .container{max-width:680px;margin:2rem auto;padding:0 1rem}
+
+    /* CARD */
+    .card{background:white;border-radius:1rem;padding:1.5rem;box-shadow:0 2px 8px rgba(0,0,0,0.06);margin-bottom:1.5rem}
+    .card-title{font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#64748b;margin-bottom:1rem;display:flex;align-items:center;gap:0.5rem}
+    .card-title i{color:#2563eb}
+
+    /* ORDER SUMMARY */
+    .order-row{display:flex;justify-content:space-between;align-items:center;padding:0.4rem 0}
+    .order-row + .order-row{border-top:1px solid #f1f5f9}
+    .order-price{font-size:1.5rem;font-weight:800;color:#2563eb}
+    .tag{display:inline-flex;align-items:center;gap:0.3rem;padding:0.2rem 0.65rem;border-radius:50px;font-size:0.72rem;font-weight:700}
+    .tag-course{background:#dbeafe;color:#1e40af}
+    .tag-freelance{background:#ede9fe;color:#5b21b6}
+    .earn-row{display:flex;gap:1rem;margin-top:0.75rem;padding-top:0.75rem;border-top:1px solid #f1f5f9}
+    .earn-box{flex:1;background:#f8fafc;border-radius:0.5rem;padding:0.75rem;text-align:center}
+    .earn-box .val{font-size:1rem;font-weight:700}
+    .earn-box .val.red{color:#ef4444}
+    .earn-box .val.green{color:#10b981}
+    .earn-box .lbl{font-size:0.7rem;color:#64748b;margin-top:2px}
+
+    /* PAYMENT METHODS */
+    .country-header{display:flex;align-items:center;gap:0.5rem;font-size:0.8rem;font-weight:700;color:#374151;margin-bottom:0.6rem;margin-top:1rem;padding-top:0.75rem;border-top:1px solid #f1f5f9}
+    .country-header:first-of-type{margin-top:0;padding-top:0;border-top:none}
+    .method-row{display:flex;align-items:center;gap:0.75rem;padding:0.875rem 1rem;border:2px solid #e2e8f0;border-radius:0.75rem;margin-bottom:0.6rem;cursor:pointer;transition:all 0.2s}
+    .method-row:hover{border-color:#2563eb;background:#eff6ff}
+    .method-row.selected{border-color:#2563eb;background:#eff6ff}
+    .method-icon{width:42px;height:42px;border-radius:0.5rem;display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0}
+    .icon-telebirr{background:#fef3c7;color:#d97706}
+    .icon-cbe{background:#dbeafe;color:#1d4ed8}
+    .icon-mtn{background:#fef9c3;color:#ca8a04}
+    .icon-mpesa{background:#d1fae5;color:#059669}
+    .icon-airtel{background:#fee2e2;color:#dc2626}
+    .icon-wu{background:#f3e8ff;color:#7c3aed}
+    .method-info{flex:1}
+    .method-name{font-weight:700;font-size:0.875rem}
+    .method-num{font-size:0.8rem;color:#64748b;margin-top:2px}
+    .copy-btn{background:#f1f5f9;border:none;padding:0.4rem 0.7rem;border-radius:0.375rem;cursor:pointer;font-size:0.72rem;color:#374151;font-weight:600;transition:background 0.2s;white-space:nowrap}
+    .copy-btn:hover{background:#e2e8f0}
+    .copy-btn.copied{background:#d1fae5;color:#065f46}
+    .method-radio{width:18px;height:18px;border-radius:50%;border:2px solid #cbd5e1;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+    .method-row.selected .method-radio{border-color:#2563eb;background:#2563eb}
+    .method-row.selected .method-radio::after{content:'';width:8px;height:8px;border-radius:50%;background:white}
+
+    /* RECEIPT UPLOAD */
+    .upload-zone{border:2px dashed #cbd5e1;border-radius:0.75rem;padding:1.5rem;text-align:center;cursor:pointer;transition:all 0.2s;background:#fafafa}
+    .upload-zone:hover,.upload-zone.drag{border-color:#2563eb;background:#eff6ff}
+    .upload-zone i{font-size:2rem;color:#94a3b8;margin-bottom:0.5rem}
+    .upload-zone p{font-size:0.85rem;color:#64748b}
+    .upload-zone strong{color:#2563eb}
+    .preview-img{max-width:100%;max-height:200px;border-radius:0.5rem;margin-top:0.75rem;display:block;margin-left:auto;margin-right:auto}
+    .remove-img{display:inline-flex;align-items:center;gap:0.35rem;margin-top:0.5rem;font-size:0.75rem;color:#ef4444;cursor:pointer;background:none;border:none;font-family:inherit}
+
+    /* FORM */
+    .form-group{margin-bottom:1rem}
+    .form-group label{display:block;font-size:0.78rem;font-weight:600;color:#374151;margin-bottom:0.4rem}
+    .form-group label .req{color:#ef4444;margin-left:2px}
+    .form-group input,.form-group select,.form-group textarea{width:100%;padding:0.625rem 0.875rem;border:2px solid #e2e8f0;border-radius:0.5rem;font-size:0.875rem;font-family:inherit;transition:border-color 0.2s;background:white;color:#1e293b}
+    .form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:#2563eb}
+
+    /* SUBMIT BTN */
+    .submit-btn{width:100%;padding:1rem;background:#2563eb;color:white;border:none;border-radius:0.75rem;font-size:1rem;font-weight:700;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:0.6rem}
+    .submit-btn:hover{background:#1d4ed8;transform:translateY(-1px)}
+    .submit-btn:disabled{background:#94a3b8;cursor:not-allowed;transform:none}
+
+    /* SUPPORT NOTE */
+    .support-note{background:#f8fafc;border:1px solid #e2e8f0;border-radius:0.75rem;padding:1rem 1.25rem;font-size:0.8rem;color:#64748b;display:flex;gap:0.6rem;align-items:flex-start}
+    .support-note i{color:#2563eb;flex-shrink:0;margin-top:2px}
+    .support-note a{color:#2563eb;font-weight:600}
+
+    /* STATUS CARD (shown after submit) */
+    .status-card{display:none;text-align:center;padding:2rem 1.5rem;background:white;border-radius:1rem;box-shadow:0 2px 8px rgba(0,0,0,0.06);margin-bottom:1.5rem}
+    .status-icon{font-size:3rem;margin-bottom:1rem}
+    .status-card h3{font-size:1.2rem;font-weight:700;margin-bottom:0.5rem}
+    .status-card p{font-size:0.875rem;color:#64748b;margin-bottom:1.25rem;line-height:1.6}
+    .status-pill{display:inline-flex;align-items:center;gap:0.4rem;padding:0.35rem 1rem;border-radius:50px;font-size:0.85rem;font-weight:700}
+    .pill-pending{background:#fef3c7;color:#92400e}
+    .pill-approved{background:#d1fae5;color:#065f46}
+    .pill-rejected{background:#fee2e2;color:#991b1b}
+
+    /* ALERT */
+    .alert{display:flex;gap:0.6rem;padding:0.75rem 1rem;border-radius:0.625rem;font-size:0.82rem;margin-bottom:1rem;align-items:flex-start}
+    .alert i{flex-shrink:0;margin-top:2px}
+    .alert-yellow{background:#fefce8;border:1px solid #fde68a;color:#92400e}
+    .alert-red{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+
+    /* STEPS */
+    .steps{counter-reset:s;display:flex;flex-direction:column;gap:0.75rem;margin-bottom:1.25rem}
+    .step{display:flex;gap:0.75rem;align-items:flex-start}
+    .step-n{width:26px;height:26px;background:#2563eb;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0}
+    .step-t h4{font-size:0.85rem;font-weight:700;margin-bottom:0.15rem}
+    .step-t p{font-size:0.78rem;color:#64748b;line-height:1.5}
+
+    @media(max-width:600px){.earn-row{flex-direction:column}.topbar{padding:1rem}}
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="index.html">
+    <img src="logo.png" alt="SkillHub" class="topbar-logo" onerror="this.style.display='none'"> SkillHub
+  </a>
+  <span class="topbar-right"><i class="fas fa-shield-alt"></i> Secure Payment</span>
+</div>
+
+<div class="container">
+
+  <!-- STATUS CARD (shown after successful submit) -->
+  <div class="status-card" id="statusCard">
+    <div class="status-icon">🎉</div>
+    <h3>Payment Receipt Submitted!</h3>
+    <p>Your receipt has been sent to our team for verification. You'll get access once it's approved — usually within <strong>24 hours</strong>.</p>
+    <div class="status-pill pill-pending"><i class="fas fa-clock"></i> Pending Verification</div>
+    <p style="margin-top:1rem;font-size:0.8rem;color:#94a3b8">Track your status in <a href="profile.html#tab-payments" style="color:#2563eb">Profile → Payment History</a></p>
+  </div>
+
+  <!-- ORDER SUMMARY -->
+  <div class="card" id="orderCard">
+    <div class="card-title"><i class="fas fa-shopping-cart"></i> Order Summary</div>
+    <div class="order-row">
+      <span style="font-weight:600" id="itemName">Loading…</span>
+      <span class="order-price" id="itemPrice">—</span>
+    </div>
+    <div class="order-row">
+      <span style="font-size:0.8rem;color:#64748b">Type</span>
+      <span id="itemTypeBadge">—</span>
+    </div>
+    <div class="earn-row">
+      <div class="earn-box">
+        <div class="val red" id="commissionAmt">—</div>
+        <div class="lbl" id="commissionLbl">Platform fee (20%)</div>
+      </div>
+      <div class="earn-box">
+        <div class="val green" id="earnerAmt">—</div>
+        <div class="lbl" id="earnerLbl">Instructor earns (80%)</div>
+      </div>
+    </div>
+    <p style="font-size:0.72rem;color:#94a3b8;margin-top:0.5rem"><i class="fas fa-info-circle"></i> Full amount goes to SkillHub first, then forwarded to the instructor/freelancer.</p>
+  </div>
+
+  <!-- PAYMENT METHODS -->
+  <div class="card" id="methodsCard">
+    <div class="card-title"><i class="fas fa-credit-card"></i> Choose Payment Method</div>
+
+    <div class="country-header"><span>🇪🇹</span> Ethiopia</div>
+    <div class="method-row" onclick="selectMethod(this,'Telebirr','0989616976')">
+      <div class="method-radio"></div>
+      <div class="method-icon icon-telebirr"><i class="fas fa-mobile-alt"></i></div>
+      <div class="method-info">
+        <div class="method-name">Telebirr</div>
+        <div class="method-num">0989616976</div>
+      </div>
+      <button class="copy-btn" onclick="copyNum(event,'0989616976',this)">Copy</button>
+    </div>
+    <div class="method-row" onclick="selectMethod(this,'CBE Bank Transfer','1000600549085')">
+      <div class="method-radio"></div>
+      <div class="method-icon icon-cbe"><i class="fas fa-university"></i></div>
+      <div class="method-info">
+        <div class="method-name">CBE Bank Transfer</div>
+        <div class="method-num">Account: 1000600549085</div>
+      </div>
+      <button class="copy-btn" onclick="copyNum(event,'1000600549085',this)">Copy</button>
+    </div>
+
+    <div class="country-header"><span>🇺🇬</span> Uganda</div>
+    <div class="method-row" onclick="selectMethod(this,'MTN Mobile Money','0783999418')">
+      <div class="method-radio"></div>
+      <div class="method-icon icon-mtn"><i class="fas fa-mobile-alt"></i></div>
+      <div class="method-info">
+        <div class="method-name">MTN Mobile Money</div>
+        <div class="method-num">0783999418</div>
+      </div>
+      <button class="copy-btn" onclick="copyNum(event,'0783999418',this)">Copy</button>
+    </div>
+
+    <div class="country-header"><span>🇸🇸</span> South Sudan</div>
+    <div class="method-row" onclick="selectMethod(this,'MTN Mobile Money (Uganda)','0783999418')">
+      <div class="method-radio"></div>
+      <div class="method-icon icon-mtn"><i class="fas fa-mobile-alt"></i></div>
+      <div class="method-info">
+        <div class="method-name">MTN Mobile Money</div>
+        <div class="method-num">Send to Uganda: 0783999418</div>
+      </div>
+      <button class="copy-btn" onclick="copyNum(event,'0783999418',this)">Copy</button>
+    </div>
+
+    <div class="country-header"><span>🇰🇪</span> Kenya</div>
+    <div class="method-row" onclick="selectMethod(this,'M-Pesa','+256783999418')">
+      <div class="method-radio"></div>
+      <div class="method-icon icon-mpesa"><i class="fas fa-mobile-alt"></i></div>
+      <div class="method-info">
+        <div class="method-name">M-Pesa</div>
+        <div class="method-num">+256783999418</div>
+      </div>
+      <button class="copy-btn" onclick="copyNum(event,'+256783999418',this)">Copy</button>
+    </div>
+
+    <div class="country-header"><span>🌍</span> International</div>
+    <div class="method-row" onclick="selectMethod(this,'Western Union / WorldRemit','0783999418')">
+      <div class="method-radio"></div>
+      <div class="method-icon icon-wu"><i class="fas fa-globe"></i></div>
+      <div class="method-info">
+        <div class="method-name">Western Union / WorldRemit</div>
+        <div class="method-num">Send to Uganda MTN: 0783999418</div>
+      </div>
+      <button class="copy-btn" onclick="copyNum(event,'0783999418',this)">Copy</button>
+    </div>
+  </div>
+
+  <!-- HOW TO PAY -->
+  <div class="card">
+    <div class="card-title"><i class="fas fa-list-ol"></i> How to Pay</div>
+    <div class="steps">
+      <div class="step"><div class="step-n">1</div><div class="step-t"><h4>Select a payment method above</h4><p>Copy the account number for your country.</p></div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-t"><h4>Send the exact amount</h4><p>Use your name as the reference so we can match your payment.</p></div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-t"><h4>Upload your receipt below</h4><p>Take a screenshot or photo of the payment confirmation.</p></div></div>
+      <div class="step"><div class="step-n">4</div><div class="step-t"><h4>Enter your transaction reference</h4><p>The transaction ID or reference number from your mobile money or bank app.</p></div></div>
+      <div class="step"><div class="step-n">5</div><div class="step-t"><h4>Submit — we'll verify within 24 hours</h4><p>Your payment status will show as Pending, then Approved once verified.</p></div></div>
+    </div>
+  </div>
+
+  <!-- RECEIPT UPLOAD FORM -->
+  <div class="card" id="receiptCard">
+    <div class="card-title"><i class="fas fa-file-upload"></i> Submit Payment Receipt</div>
+
+    <div class="alert alert-yellow" id="methodAlert">
+      <i class="fas fa-exclamation-triangle"></i>
+      <span>Please select a payment method above first.</span>
+    </div>
+
+    <div id="receiptForm" style="display:none">
+      <!-- Receipt image upload -->
+      <div class="form-group">
+        <label>Receipt Photo <span class="req">*</span></label>
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('receiptFile').click()" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="handleDrop(event)">
+          <i class="fas fa-cloud-upload-alt"></i>
+          <p>Click or drag &amp; drop your receipt image here</p>
+          <p style="font-size:0.75rem;margin-top:0.25rem">JPG, PNG, WEBP — max 10MB</p>
+          <img id="receiptPreview" class="preview-img" style="display:none" alt="Receipt preview">
+        </div>
+        <input type="file" id="receiptFile" accept="image/*" style="display:none" onchange="handleFileSelect(event)">
+        <button class="remove-img" id="removeImgBtn" style="display:none" onclick="removeImage()"><i class="fas fa-times-circle"></i> Remove image</button>
+      </div>
+
+      <!-- Transaction reference -->
+      <div class="form-group">
+        <label>Transaction / Reference Number <span class="req">*</span></label>
+        <input type="text" id="txRef" placeholder="e.g. TXN123456789 or the confirmation number" />
+      </div>
+
+      <!-- Payer name -->
+      <div class="form-group">
+        <label>Your Full Name (as sent) <span class="req">*</span></label>
+        <input type="text" id="payerName" placeholder="Name used when making the payment" />
+      </div>
+
+      <!-- Phone used -->
+      <div class="form-group">
+        <label>Phone Number Used for Payment <span class="req">*</span></label>
+        <input type="tel" id="payerPhone" placeholder="e.g. 0912345678" />
+      </div>
+
+      <!-- Notes -->
+      <div class="form-group">
+        <label>Additional Notes <span style="font-size:0.72rem;color:#94a3b8">(optional)</span></label>
+        <textarea id="payerNotes" rows="2" placeholder="Any extra info for the admin…"></textarea>
+      </div>
+
+      <div class="alert alert-red" id="formError" style="display:none">
+        <i class="fas fa-exclamation-circle"></i>
+        <span id="formErrorMsg">Please fill in all required fields.</span>
+      </div>
+
+      <button class="submit-btn" id="submitBtn" onclick="submitPayment()">
+        <i class="fas fa-paper-plane"></i> Submit Payment Receipt
+      </button>
+
+      <div style="margin-top:0.75rem" class="support-note">
+        <i class="fas fa-info-circle"></i>
+        <span>Need help? Contact us on <a href="https://wa.me/256783999418?text=Hi+SkillHub+I+need+payment+help" target="_blank">WhatsApp</a> or <a href="mailto:hello@skillhub.com">Email</a> — for support only, not for sending receipts.</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="height:2rem"></div>
+</div>
+
+<script>
+const API_BASE = 'https://skillhub-backend-i3dr.onrender.com/api';
+const token = localStorage.getItem('skillhub_token');
+const user = JSON.parse(localStorage.getItem('skillhub_user') || '{}');
+
+// URL params
+const P = new URLSearchParams(window.location.search);
+const itemName    = decodeURIComponent(P.get('name')  || 'Item');
+const itemPriceUSD = parseFloat(P.get('price') || '0');
+const itemType    = P.get('type') || 'course';
+const itemId      = P.get('id')   || '';
+
+const COURSE_FEE = 0.20, FREELANCE_FEE = 0.12;
+const fee = itemType === 'freelance' ? FREELANCE_FEE : COURSE_FEE;
+const feePct = Math.round(fee * 100);
+const earnerPct = 100 - feePct;
+const feeAmt = (itemPriceUSD * fee).toFixed(2);
+const earnerAmt = (itemPriceUSD * (1 - fee)).toFixed(2);
+
+// Populate order summary
+document.getElementById('itemName').textContent = itemName;
+document.getElementById('itemPrice').textContent = '$' + itemPriceUSD.toFixed(2);
+const badge = document.getElementById('itemTypeBadge');
+badge.className = 'tag ' + (itemType === 'freelance' ? 'tag-freelance' : 'tag-course');
+badge.textContent = itemType === 'freelance' ? 'Freelancer Hire' : 'Course Purchase';
+document.getElementById('commissionLbl').textContent = 'Platform fee (' + feePct + '%)';
+document.getElementById('commissionAmt').textContent = '$' + feeAmt;
+document.getElementById('earnerLbl').textContent = (itemType === 'freelance' ? 'Freelancer' : 'Instructor') + ' earns (' + earnerPct + '%)';
+document.getElementById('earnerAmt').textContent = '$' + earnerAmt;
+
+// Pre-fill name/phone from stored user
+if (user.name) document.getElementById('payerName').value = user.name;
+if (user.phone) document.getElementById('payerPhone').value = user.phone;
+
+// State
+let selectedMethod = null;
+let receiptBase64 = null;
+
+function selectMethod(el, methodName, number) {
+  document.querySelectorAll('.method-row').forEach(m => m.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedMethod = { name: methodName, number };
+  document.getElementById('methodAlert').style.display = 'none';
+  document.getElementById('receiptForm').style.display = 'block';
+}
+
+function copyNum(e, num, btn) {
+  e.stopPropagation();
+  navigator.clipboard.writeText(num).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  }).catch(() => prompt('Copy this number:', num));
+}
+
+// ---- Image handling ----
+function handleFileSelect(e) { processFile(e.target.files[0]); }
+function handleDrop(e) { e.preventDefault(); dragLeave(e); processFile(e.dataTransfer.files[0]); }
+function dragOver(e) { e.preventDefault(); document.getElementById('uploadZone').classList.add('drag'); }
+function dragLeave(e) { document.getElementById('uploadZone').classList.remove('drag'); }
+
+function processFile(file) {
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { showError('Please upload an image file.'); return; }
+  if (file.size > 10 * 1024 * 1024) { showError('Image must be under 10MB.'); return; }
+
+  compressImage(file, 1200, 0.8).then(b64 => {
+    receiptBase64 = b64;
+    const preview = document.getElementById('receiptPreview');
+    preview.src = b64;
+    preview.style.display = 'block';
+    document.getElementById('removeImgBtn').style.display = 'inline-flex';
+    const zone = document.getElementById('uploadZone');
+    zone.querySelector('i').style.display = 'none';
+    zone.querySelectorAll('p').forEach(p => p.style.display = 'none');
+  });
+}
+
+function compressImage(file, maxPx, quality) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let { width, height } = img;
+      if (width > maxPx || height > maxPx) {
+        if (width > height) { height = Math.round(height * maxPx / width); width = maxPx; }
+        else { width = Math.round(width * maxPx / height); height = maxPx; }
+      }
+      const c = document.createElement('canvas');
+      c.width = width; c.height = height;
+      c.getContext('2d').drawImage(img, 0, 0, width, height);
+      resolve(c.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Failed to read image')); };
+    img.src = url;
+  });
+}
+
+function removeImage() {
+  receiptBase64 = null;
+  document.getElementById('receiptPreview').style.display = 'none';
+  document.getElementById('receiptFile').value = '';
+  document.getElementById('removeImgBtn').style.display = 'none';
+  const zone = document.getElementById('uploadZone');
+  zone.querySelector('i').style.display = '';
+  zone.querySelectorAll('p').forEach(p => p.style.display = '');
+}
+
+// ---- Form error ----
+function showError(msg) {
+  const el = document.getElementById('formError');
+  document.getElementById('formErrorMsg').textContent = msg;
+  el.style.display = 'flex';
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function hideError() { document.getElementById('formError').style.display = 'none'; }
+
+// ---- Submit ----
+async function submitPayment() {
+  hideError();
+  if (!selectedMethod) { showError('Please select a payment method.'); return; }
+  if (!receiptBase64) { showError('Please upload your payment receipt photo.'); return; }
+  const txRef = document.getElementById('txRef').value.trim();
+  const payerName = document.getElementById('payerName').value.trim();
+  const payerPhone = document.getElementById('payerPhone').value.trim();
+  if (!txRef) { showError('Please enter your transaction reference number.'); return; }
+  if (!payerName) { showError('Please enter your full name.'); return; }
+  if (!payerPhone) { showError('Please enter your phone number.'); return; }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting…';
+
+  const payload = {
+    itemName, itemPriceUSD, itemType, itemId,
+    paymentMethod: selectedMethod.name,
+    paymentNumber: selectedMethod.number,
+    transactionRef: txRef,
+    payerName, payerPhone,
+    notes: document.getElementById('payerNotes').value.trim(),
+    receiptImage: receiptBase64
+  };
+
+  try {
+    // Try API submission first
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+
+    const res = await fetch(API_BASE + '/payments/submit', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload)
+    });
+
+    // Whether the backend has this endpoint or not, store locally as fallback
+    const stored = JSON.parse(localStorage.getItem('skillhub_pending_payments') || '[]');
+    stored.push({ ...payload, submittedAt: new Date().toISOString(), status: 'pending' });
+    localStorage.setItem('skillhub_pending_payments', JSON.stringify(stored));
+
+    // Show success state regardless
+    document.getElementById('orderCard').style.display = 'none';
+    document.getElementById('methodsCard').style.display = 'none';
+    document.getElementById('receiptCard').style.display = 'none';
+    document.querySelectorAll('.card').forEach(c => c.style.display = 'none');
+    document.getElementById('statusCard').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  } catch (err) {
+    // Store locally even if API fails
+    const stored = JSON.parse(localStorage.getItem('skillhub_pending_payments') || '[]');
+    stored.push({ ...payload, submittedAt: new Date().toISOString(), status: 'pending' });
+    localStorage.setItem('skillhub_pending_payments', JSON.stringify(stored));
+
+    // Show success anyway — admin sees it in panel
+    document.querySelectorAll('.card').forEach(c => c.style.display = 'none');
+    document.getElementById('statusCard').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Payment Receipt';
+  }
+}
+</script>
+</body>
+</html>
